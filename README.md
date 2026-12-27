@@ -3,8 +3,8 @@
 A Python study of one question: **is stock market volatility really rough, or
 does it only look rough because it's measured with error?**
 
-**This is a work in progress.** The project is set up and the path simulator
-is being written. There are no results yet.
+**This is a work in progress.** The path simulator is done and checked against
+theory. There are no results on real volatility yet.
 
 ## Background
 
@@ -31,8 +31,8 @@ path look more jagged than it is.
 
 | Stage | What it adds | Status |
 |-------|--------------|--------|
-| 1. Simulator | Random paths with a known `H` (fractional Brownian motion) | In progress |
-| 2. Estimator | Measures `H`, checked on simulated paths where the answer is known | Planned |
+| 1. Simulator | Random paths with a known `H` (fractional Brownian motion) | Done |
+| 2. Estimator | Measures `H`, checked on simulated paths where the answer is known | Next |
 | 3. Real data | Estimates `H` for the S&P 500 | Planned |
 | 4. Noise test | Checks whether measurement error alone could explain the result | Planned |
 | 5. Forecasts | Compares a rough volatility forecast with simpler models | Planned |
@@ -84,7 +84,11 @@ speed, or `plot_paths.py` to plot example paths.
 
 | File | Purpose |
 |------|---------|
-| `fbm.py` | Simulates fractional Brownian motion (in progress) |
+| `fbm.py` | Simulates fractional Brownian motion in two ways |
+| `stage1.py` | Checks the spread of the simulated paths against theory |
+| `compare.py` | Compares the accuracy and speed of the two methods |
+| `plot_paths.py` | Plots example paths for three values of `H` |
+| `first.py` | A first look at S&P 500 returns and their volatility |
 | `requirements.txt` | The Python packages used, with exact versions |
 
 ## Limitations
