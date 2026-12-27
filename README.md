@@ -1,1 +1,94 @@
-# py-is-volatility-rough
+# Is Volatility Rough?
+
+A Python study of one question: **is stock market volatility really rough, or
+does it only look rough because it's measured with error?**
+
+**This is a work in progress.** The project is set up and the path simulator
+is being written. There are no results yet.
+
+## Background
+
+Volatility is the typical size of a price move. It changes from day to day,
+and those changes trace out a path. How jagged that path is can be described
+by one number, the Hurst exponent `H`:
+
+| Value of H | What the path looks like |
+|------------|--------------------------|
+| `H < 0.5` | Rough: up moves tend to be followed by down moves |
+| `H = 0.5` | Ordinary Brownian motion |
+| `H > 0.5` | Smoother: moves tend to continue |
+
+In 2014, Gatheral, Jaisson and Rosenbaum estimated that log volatility has an
+`H` of around 0.1, far rougher than older models assumed. Cont and Das later
+argued that this roughness comes from estimation error, not from volatility
+itself.
+
+The two are hard to tell apart because volatility can't be observed directly.
+It has to be estimated from prices, and the error in those estimates makes any
+path look more jagged than it is.
+
+## Progress
+
+| Stage | What it adds | Status |
+|-------|--------------|--------|
+| 1. Simulator | Random paths with a known `H` (fractional Brownian motion) | In progress |
+| 2. Estimator | Measures `H`, checked on simulated paths where the answer is known | Planned |
+| 3. Real data | Estimates `H` for the S&P 500 | Planned |
+| 4. Noise test | Checks whether measurement error alone could explain the result | Planned |
+| 5. Forecasts | Compares a rough volatility forecast with simpler models | Planned |
+
+## How it will work
+
+1. **Simulate.** Generate paths in two ways: a simple method (Cholesky) and a
+   fast one that uses the FFT (Davies-Harte). Each one checks the other.
+2. **Estimate.** Over a gap of Δ days, a typical move has size Δᴴ. Plotting
+   the average squared move against Δ on log scales gives a line with slope
+   2H, so fitting the line gives `H`.
+3. **Measure.** Estimate each day's S&P 500 volatility from its open, high,
+   low and close prices with the Garman-Klass formula, then estimate `H`.
+4. **Test for noise.** Simulate a market whose volatility is *not* rough,
+   measure it exactly like the real data, and see what `H` comes out. Then
+   repeat the estimate with a term for measurement error included in the fit.
+5. **Forecast.** Predict volatility 1, 5 and 20 days ahead with the rough
+   model. Compare it with HAR, a standard regression on daily, weekly and
+   monthly averages, and with assuming that nothing changes. Models are fitted
+   on the earlier years and scored on the later ones, so no forecast uses
+   future data.
+
+## Data
+
+Daily S&P 500 prices from January 1999 to December 2018 (5,031 trading days).
+They come with the `arch` package, so there's nothing to download separately.
+
+## Getting started
+
+Developed with Python 3.12 on Ubuntu under WSL2.
+
+```sh
+python3 -m venv venv
+source venv/bin/activate        # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+There's nothing to run yet. Each stage will get its own script, starting with
+`stage1.py`.
+
+## Files
+
+| File | Purpose |
+|------|---------|
+| `fbm.py` | Simulates fractional Brownian motion (in progress) |
+| `requirements.txt` | The Python packages used, with exact versions |
+
+## Limitations
+
+- Daily prices give a noisy estimate of volatility. Prices recorded every few
+  minutes would be more accurate, but that data usually isn't free.
+- The data covers one index and ends in 2018.
+
+## References
+
+- Gatheral, Jaisson and Rosenbaum (2014),
+  [Volatility is rough](https://arxiv.org/abs/1410.3394)
+- Cont and Das,
+  [Rough volatility: fact or artefact?](https://arxiv.org/abs/2203.13820)
