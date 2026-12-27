@@ -70,8 +70,15 @@ source venv/bin/activate        # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-There's nothing to run yet. Each stage will get its own script, starting with
-`stage1.py`.
+Each stage gets its own script. Stage 1 checks that the simulated paths spread
+out as much as theory predicts, so every ratio it prints should be close to 1:
+
+```sh
+python stage1.py
+```
+
+To compare the two simulation methods, run `compare.py` for their accuracy and
+speed, or `plot_paths.py` to plot example paths.
 
 ## Files
 
