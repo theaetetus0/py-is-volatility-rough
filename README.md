@@ -4,7 +4,8 @@ A Python study of one question: **is stock market volatility really rough, or
 does it only look rough because it's measured with error?**
 
 **This is a work in progress.** The path simulator is done and checked against
-theory. There are no results on real volatility yet.
+theory, and the estimator recovers `H` closely on simulated paths. There are no
+results on real volatility yet.
 
 ## Background
 
@@ -32,8 +33,8 @@ path look more jagged than it is.
 | Stage | What it adds | Status |
 |-------|--------------|--------|
 | 1. Simulator | Random paths with a known `H` (fractional Brownian motion) | Done |
-| 2. Estimator | Measures `H`, checked on simulated paths where the answer is known | Next |
-| 3. Real data | Estimates `H` for the S&P 500 | Planned |
+| 2. Estimator | Measures `H`, checked on simulated paths where the answer is known | Done |
+| 3. Real data | Estimates `H` for the S&P 500 | Next |
 | 4. Noise test | Checks whether measurement error alone could explain the result | Planned |
 | 5. Forecasts | Compares a rough volatility forecast with simpler models | Planned |
 
@@ -80,12 +81,30 @@ python stage1.py
 To compare the two simulation methods, run `compare.py` for their accuracy and
 speed, or `plot_paths.py` to plot example paths.
 
+Stage 2 estimates `H` from simulated paths of 5,000 steps, using gaps of 1 to
+30 steps:
+
+```sh
+python stage2.py
+```
+
+The estimates should be close to the true values:
+
+| True H | Estimated H |
+|--------|-------------|
+| 0.1 | 0.09 |
+| 0.3 | 0.31 |
+| 0.5 | 0.52 |
+| 0.7 | 0.68 |
+
 ## Files
 
 | File | Purpose |
 |------|---------|
 | `fbm.py` | Simulates fractional Brownian motion in two ways |
 | `stage1.py` | Checks the spread of the simulated paths against theory |
+| `roughness.py` | Estimates `H` from a path |
+| `stage2.py` | Checks the estimator on paths with a known `H` |
 | `compare.py` | Compares the accuracy and speed of the two methods |
 | `plot_paths.py` | Plots example paths for three values of `H` |
 | `first.py` | A first look at S&P 500 returns and their volatility |
