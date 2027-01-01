@@ -3,10 +3,11 @@
 A Python study of one question: **is stock market volatility really rough, or
 does it only look rough because it's measured with error?**
 
-**This is a work in progress.** The S&P 500 gives a Hurst exponent `H` of 0.07,
-which looks very rough. However, simulated volatility with a true `H` of 0.5
-measures as 0.12 once measurement error is added, so the S&P 500 estimate is
-unreliable. Forecasts are next.
+The S&P 500 gives a Hurst exponent `H` of 0.07, which looks very rough. However,
+simulated volatility with a true `H` of 0.5 measures as 0.12 once measurement
+error is added, so this estimate can't settle the question. The rough model is
+still useful for forecasting. It clearly beats assuming that nothing changes,
+and it does about as well as HAR, a standard model.
 
 ## Background
 
@@ -37,9 +38,9 @@ path look more jagged than it is.
 | 2. Estimator | Measures `H`, checked on simulated paths where the answer is known | Done |
 | 3. Real data | Estimates `H` for the S&P 500 | Done |
 | 4. Noise test | Checks whether measurement error alone could explain the result | Done |
-| 5. Forecasts | Compares a rough volatility forecast with simpler models | Next |
+| 5. Forecasts | Compares a rough volatility forecast with simpler models | Done |
 
-## How it will work
+## How it works
 
 1. **Simulate.** Generate paths in two ways: a simple method (Cholesky) and a
    fast one that uses the FFT (Davies-Harte). Each one checks the other.
@@ -138,6 +139,34 @@ can turn a true `H` of 0.5 into 0.12. However, this does not fully explain the
 result. The real data has a slightly lower `H` and larger changes at every gap,
 which could come from real roughness or from larger errors in real prices.
 
+Stage 5 forecasts log volatility 1, 5 and 20 days ahead:
+
+```sh
+python stage5.py
+```
+
+The models are fitted on the first 2,500 days and scored on the rest (December
+2008 to December 2018). The table shows the mean squared error, where lower is
+better:
+
+| Days ahead | Last value | HAR | Rough |
+|------------|------------|-----|-------|
+| 1 | 0.249 | 0.175 | 0.170 |
+| 5 | 0.330 | 0.216 | 0.214 |
+| 20 | 0.413 | 0.266 | 0.265 |
+
+The rough forecast clearly beats the last value, with an error 32% lower at 1
+day ahead. It is nearly tied with HAR, and the gaps are too small to call a
+winner without a further test. The rough model is simpler, though, because it
+uses one fitted number (`H`) while HAR fits four for each horizon.
+
+To plot the 1-day forecasts over the last 250 days, run `plot_forecast.py`:
+
+![Actual S&P 500 log volatility over the last 250 days with the rough and HAR forecasts](forecast.png)
+
+Both forecasts follow the general level of volatility. They miss the sharpest
+spikes because they only use past days, so they react after a jump has happened.
+
 ## Files
 
 | File | Purpose |
@@ -150,6 +179,9 @@ which could come from real roughness or from larger errors in real prices.
 | `stage3.py` | Estimates `H` for the S&P 500 and plots its log volatility |
 | `stage4.py` | Tests whether measurement error alone can make `H` look low |
 | `plot_noise.py` | Plots the stage 4 result next to the S&P 500 |
+| `forecast.py` | Makes the rough and HAR forecasts |
+| `stage5.py` | Compares the forecast errors at 1, 5 and 20 days ahead |
+| `plot_forecast.py` | Plots the 1-day forecasts against actual volatility |
 | `compare.py` | Compares the accuracy and speed of the two methods |
 | `plot_paths.py` | Plots example paths for three values of `H` |
 | `first.py` | A first look at S&P 500 returns and their volatility |
