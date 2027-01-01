@@ -4,8 +4,9 @@ A Python study of one question: **is stock market volatility really rough, or
 does it only look rough because it's measured with error?**
 
 **This is a work in progress.** The path simulator is done and checked against
-theory, and the estimator recovers `H` closely on simulated paths. There are no
-results on real volatility yet.
+theory, and the estimator recovers `H` closely on simulated paths. On the S&P
+500 it gives `H` = 0.07, which looks very rough, but the test for measurement
+error is still to come, so this doesn't settle the question yet.
 
 ## Background
 
@@ -34,8 +35,8 @@ path look more jagged than it is.
 |-------|--------------|--------|
 | 1. Simulator | Random paths with a known `H` (fractional Brownian motion) | Done |
 | 2. Estimator | Measures `H`, checked on simulated paths where the answer is known | Done |
-| 3. Real data | Estimates `H` for the S&P 500 | Next |
-| 4. Noise test | Checks whether measurement error alone could explain the result | Planned |
+| 3. Real data | Estimates `H` for the S&P 500 | Done |
+| 4. Noise test | Checks whether measurement error alone could explain the result | Next |
 | 5. Forecasts | Compares a rough volatility forecast with simpler models | Planned |
 
 ## How it will work
@@ -97,6 +98,18 @@ The estimates should be close to the true values:
 | 0.5 | 0.52 |
 | 0.7 | 0.68 |
 
+Stage 3 estimates `H` for the S&P 500 and plots its log volatility:
+
+```sh
+python stage3.py
+```
+
+It gives `H` = 0.07 over 5,031 trading days, far below the 0.5 of ordinary
+Brownian motion. Measurement error also pushes the estimate down, so this alone
+doesn't show that volatility is rough. Stage 4 will test that.
+
+![S&P 500 log volatility, 1999 to 2018](log_vol.png)
+
 ## Files
 
 | File | Purpose |
@@ -105,6 +118,8 @@ The estimates should be close to the true values:
 | `stage1.py` | Checks the spread of the simulated paths against theory |
 | `roughness.py` | Estimates `H` from a path |
 | `stage2.py` | Checks the estimator on paths with a known `H` |
+| `data.py` | Loads the S&P 500 prices and estimates each day's log volatility |
+| `stage3.py` | Estimates `H` for the S&P 500 and plots its log volatility |
 | `compare.py` | Compares the accuracy and speed of the two methods |
 | `plot_paths.py` | Plots example paths for three values of `H` |
 | `first.py` | A first look at S&P 500 returns and their volatility |
