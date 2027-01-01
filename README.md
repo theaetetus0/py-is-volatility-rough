@@ -3,10 +3,10 @@
 A Python study of one question: **is stock market volatility really rough, or
 does it only look rough because it's measured with error?**
 
-**This is a work in progress.** The path simulator is done and checked against
-theory, and the estimator recovers `H` closely on simulated paths. On the S&P
-500 it gives `H` = 0.07, which looks very rough, but the test for measurement
-error is still to come, so this doesn't settle the question yet.
+**This is a work in progress.** The S&P 500 gives a Hurst exponent `H` of 0.07,
+which looks very rough. However, simulated volatility with a true `H` of 0.5
+measures as 0.12 once measurement error is added, so the S&P 500 estimate is
+unreliable. Forecasts are next.
 
 ## Background
 
@@ -36,8 +36,8 @@ path look more jagged than it is.
 | 1. Simulator | Random paths with a known `H` (fractional Brownian motion) | Done |
 | 2. Estimator | Measures `H`, checked on simulated paths where the answer is known | Done |
 | 3. Real data | Estimates `H` for the S&P 500 | Done |
-| 4. Noise test | Checks whether measurement error alone could explain the result | Next |
-| 5. Forecasts | Compares a rough volatility forecast with simpler models | Planned |
+| 4. Noise test | Checks whether measurement error alone could explain the result | Done |
+| 5. Forecasts | Compares a rough volatility forecast with simpler models | Next |
 
 ## How it will work
 
@@ -48,9 +48,9 @@ path look more jagged than it is.
    2H, so fitting the line gives `H`.
 3. **Measure.** Estimate each day's S&P 500 volatility from its open, high,
    low and close prices with the Garman-Klass formula, then estimate `H`.
-4. **Test for noise.** Simulate a market whose volatility is *not* rough,
-   measure it exactly like the real data, and see what `H` comes out. Then
-   repeat the estimate with a term for measurement error included in the fit.
+4. **Test for noise.** Simulate log volatility that is *not* rough, add
+   measurement error of a realistic size, and see what `H` comes out.
+   Optionally, repeat the estimate with an error term in the fit (not done yet).
 5. **Forecast.** Predict volatility 1, 5 and 20 days ahead with the rough
    model. Compare it with HAR, a standard regression on daily, weekly and
    monthly averages, and with assuming that nothing changes. Models are fitted
@@ -105,10 +105,38 @@ python stage3.py
 ```
 
 It gives `H` = 0.07 over 5,031 trading days, far below the 0.5 of ordinary
-Brownian motion. Measurement error also pushes the estimate down, so this alone
-doesn't show that volatility is rough. Stage 4 will test that.
+Brownian motion. Measurement error also lowers the estimate, which stage 4 tests.
 
 ![S&P 500 log volatility, 1999 to 2018](log_vol.png)
+
+Stage 4 adds measurement error to simulated log volatility with a true `H` of
+0.5, then estimates `H`:
+
+```sh
+python stage4.py
+```
+
+The error size (0.27) comes from applying the Garman-Klass formula to simulated
+days with known volatility. The daily change size (0.07) comes from the S&P 500
+data, assuming `H` = 0.5. Simulated results are averages over 20 paths:
+
+| Path | True H | Estimated H |
+|------|--------|-------------|
+| Simulated, without error | 0.5 | 0.50 |
+| Simulated, with error | 0.5 | 0.12 |
+| S&P 500 | Unknown | 0.07 |
+
+To plot the average squared change at each gap, run `plot_noise.py`:
+
+![Average squared change against lag for the S&P 500 and for simulated paths with and without measurement error](noise.png)
+
+The slope of each line is 2H, so a flatter line looks rougher. Error adds about
+the same amount at every gap, which flattens the green line into the orange one.
+
+The S&P 500 estimate is therefore unreliable, because measurement error alone
+can turn a true `H` of 0.5 into 0.12. However, this does not fully explain the
+result. The real data has a slightly lower `H` and larger changes at every gap,
+which could come from real roughness or from larger errors in real prices.
 
 ## Files
 
@@ -120,6 +148,8 @@ doesn't show that volatility is rough. Stage 4 will test that.
 | `stage2.py` | Checks the estimator on paths with a known `H` |
 | `data.py` | Loads the S&P 500 prices and estimates each day's log volatility |
 | `stage3.py` | Estimates `H` for the S&P 500 and plots its log volatility |
+| `stage4.py` | Tests whether measurement error alone can make `H` look low |
+| `plot_noise.py` | Plots the stage 4 result next to the S&P 500 |
 | `compare.py` | Compares the accuracy and speed of the two methods |
 | `plot_paths.py` | Plots example paths for three values of `H` |
 | `first.py` | A first look at S&P 500 returns and their volatility |
